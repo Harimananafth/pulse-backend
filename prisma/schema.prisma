@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String    @id @default(uuid())
+  username      String    @unique
+  display_name  String?
+  email         String    @unique
+  password_hash String?
+  avatar_url    String?
+  bio           String?
+  is_verified   Boolean   @default(false)
+  provider      Provider  @default(LOCAL)
+  last_seen_at  DateTime?
+  created_at    DateTime  @default(now())
+
+  participants       Participant[]
+  messages           Message[]
+  verificationTokens VerificationToken[]
+  refreshTokens      RefreshToken[]
+}
+
+model Conversation {
+  id         String           @id @default(uuid())
+  type       ConversationType @default(DM)
+  group_name String?
+  created_at DateTime         @default(now())
+  updated_at DateTime         @updatedAt
+
+  participants Participant[]
+  messages     Message[]
+}
+
+model Participant {
+  id           String    @id @default(uuid())
+  conv_id      String
+  user_id      String
+  last_read_at DateTime?
+  created_at   DateTime  @default(now())
+
+  conversation Conversation @relation(fields: [conv_id], references: [id])
+  user         User         @relation(fields: [user_id], references: [id])
+
+  @@unique([conv_id, user_id])
+}
+
+model Message {
+  id         String        @id @default(uuid())
+  conv_id    String
+  sender_id  String
+  content    String
+  status     MessageStatus @default(PENDING)
+  created_at DateTime      @default(now())
+  updated_at DateTime      @updatedAt
+
+  conversation Conversation @relation(fields: [conv_id], references: [id])
+  sender       User         @relation(fields: [sender_id], references: [id])
+
+  @@index([conv_id])
+  @@index([sender_id])
+}
+
+model VerificationToken {
+  id         String           @id @default(uuid())
+  user_id    String
+  token      String           @unique @default(uuid())
+  type       VerificationType
+  expires_at DateTime
+  used_at    DateTime?
+  created_at DateTime         @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+model RefreshToken {
+  id         String   @id @default(uuid())
+  user_id    String
+  token_hash String
+  expires_at DateTime
+  created_at DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id])
+}
+
+enum Provider {
+  LOCAL
+  GOOGLE
+}
+
+enum ConversationType {
+  DM
+  GROUP
+}
+
+enum MessageStatus {
+  PENDING
+  SENT
+  DELIVERED
+  READ
+}
+
+enum VerificationType {
+  EMAIL
+  RESET
+}
