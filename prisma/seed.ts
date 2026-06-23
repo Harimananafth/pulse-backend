@@ -1,7 +1,8 @@
+/* eslint-disable */
 import 'dotenv/config';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../src/generated/prisma/client';
+import { PrismaClient } from '../src/generated/prisma/client.js';
 import bcrypt from 'bcrypt';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -178,7 +179,7 @@ async function main() {
   // ── 3. REFRESH TOKENS ─────────────────────────────────────────────────────
   console.log('Creating refresh tokens...');
 
-  // On stocke des hash 
+  // On stocke des hash
   const [fitaTokenHash, rivoTokenHash, soanTokenHash] = await Promise.all([
     hash('fita-refresh-token-uuid-placeholder'),
     hash('rivo-refresh-token-uuid-placeholder'),
